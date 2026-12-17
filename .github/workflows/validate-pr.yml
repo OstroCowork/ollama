@@ -1,0 +1,27 @@
+name: Validate PR
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate manifest, README, license & hygiene
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs');
+          if (!fs.existsSync('provider.json')) throw new Error('Missing provider.json');
+          if (!fs.existsSync('README.md')) throw new Error('Missing README.md');
+          const m = JSON.parse(fs.readFileSync('provider.json', 'utf8'));
+          if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z-.]+)?$/.test(String(m.version || ''))) {
+            throw new Error('Invalid SemVer version: ' + m.version);
+          }
+          if (!m.license) throw new Error('Missing license in provider.json');
+          console.log('[PASS] providers/ollama@' + m.version);
+          EOF

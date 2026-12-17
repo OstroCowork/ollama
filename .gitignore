@@ -1,0 +1,25 @@
+# Dependencies & Caches
+node_modules/
+.pnpm-store/
+.cache/
+tmp/
+
+# Secrets & Environment (never commit!)
+.env
+.env.*
+*.pem
+*.key
+*.secret
+
+# Packaging & Test Output
+*.zip
+*.tgz
+*.tar.gz
+coverage/
+
+# OS / IDE Files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*.log
+*.swp

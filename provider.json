@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0",
+  "type": "providers",
+  "slug": "ollama",
+  "name": "ollama",
+  "displayName": "Ollama",
+  "version": "1.0.0",
+  "category": "llm-endpoint",
+  "publisherTier": "official_default",
+  "removable": true,
+  "audience": "system_only",
+  "description": "Official Ollama provider connecting via any configured Ollama server URL (local or remote) with Qwen 2.5 Coder, DeepSeek R1, and Llama 3.3.",
+  "providerType": "ollama",
+  "authType": "none",
+  "defaultBaseUrl": "http://127.0.0.1:11434/v1",
+  "efforts": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "defaultModels": [
+    {
+      "id": "qwen2.5-coder:14b",
+      "name": "Qwen 2.5 Coder 14B",
+      "isDefault": true
+    },
+    {
+      "id": "qwen2.5-coder:7b",
+      "name": "Qwen 2.5 Coder 7B",
+      "isDefault": false
+    },
+    {
+      "id": "deepseek-r1:14b",
+      "name": "DeepSeek R1 14B",
+      "isDefault": false
+    },
+    {
+      "id": "llama3.3:latest",
+      "name": "Llama 3.3",
+      "isDefault": false
+    }
+  ],
+  "tierDefaults": {
+    "reasoning": {
+      "model": "deepseek-r1:14b",
+      "effort": "high"
+    },
+    "coding": {
+      "model": "qwen2.5-coder:14b",
+      "effort": "medium"
+    },
+    "fast": {
+      "model": "qwen2.5-coder:7b",
+      "effort": "low"
+    }
+  },
+  "entry": "adapter.cjs",
+  "author": "Amar Kumar Singh <amar@ostrojs.com> (https://github.com/OstroCowork)",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/OstroCowork/ollama#readme",
+  "bugs": {
+    "url": "https://github.com/OstroCowork/ollama/issues"
+  },
+  "repository": {
+    "type": "git",
+    "provider": "github",
+    "url": "https://github.com/OstroCowork/ollama.git",
+    "directory": "",
+    "branch": "main",
+    "browseUrl": "https://github.com/OstroCowork/ollama"
+  }
+}

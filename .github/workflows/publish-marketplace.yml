@@ -1,0 +1,68 @@
+name: Publish to Ostro Cowork Marketplace
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  publish:
+    if: ${{ vars.ENABLE_MARKETPLACE_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package & publish ollama to S3 Registry
+        env:
+          REGISTRY_PUBLISH_TOKEN: ${{ secrets.REGISTRY_PUBLISH_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$REGISTRY_PUBLISH_TOKEN" ]; then
+            echo "REGISTRY_PUBLISH_TOKEN not set; skipping."
+            exit 0
+          fi
+          sudo apt-get update && sudo apt-get install -y zip
+          node - <<'EOF'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const manifest = JSON.parse(fs.readFileSync('provider.json', 'utf8'));
+          execFileSync('zip', ['-rq', '/tmp/ollama.zip', '.', '-x', '*.git*', '*.DS_Store', '.github/*']);
+          const archiveBase64 = fs.readFileSync('/tmp/ollama.zip').toString('base64');
+          const readmeMd = fs.existsSync('README.md') ? fs.readFileSync('README.md', 'utf8') : '';
+          const changelog = fs.existsSync('CHANGELOG.md') ? fs.readFileSync('CHANGELOG.md', 'utf8') : '';
+          fetch('https://marketplace.ostrojs.com/api/registry/publish', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Registry-Token': process.env.REGISTRY_PUBLISH_TOKEN,
+            },
+            body: JSON.stringify({
+              type: 'providers',
+              slug: 'ollama',
+              version: manifest.version || '1.0.0',
+              name: manifest.displayName || manifest.name || 'ollama',
+              summary: manifest.description || '',
+              category: manifest.category || 'providers',
+              author: manifest.author || 'Amar Kumar Singh (OstroJS)',
+              license: manifest.license || 'Apache-2.0',
+              homepage: manifest.homepage || 'https://github.com/OstroCowork/ollama',
+              readmeMd,
+              changelog,
+              repository: manifest.repository || {
+                type: 'git',
+                provider: 'github',
+                url: 'https://github.com/OstroCowork/ollama.git',
+                directory: '',
+                branch: 'main',
+              },
+              gitCommit: process.env.GITHUB_SHA,
+              gitTag: 'ollama@' + (manifest.version || '1.0.0'),
+              payload: manifest,
+              archiveBase64,
+            }),
+          }).then(async (r) => {
+            console.log(r.status, await r.text());
+            if (!r.ok) process.exit(1);
+          });
+          EOF
